@@ -274,17 +274,26 @@
   }
 
   /* ---------- form delivery ----------
-     All website forms go to send.php on this server, which emails them to RideView.
-     The receiving address and the list of accepted fields are set in that file. */
+     Enquiry forms (Contact and Home) are emailed to ENQUIRY_EMAIL through FormSubmit (formsubmit.co).
+     Each website address must be activated once, with the link FormSubmit emails to that inbox.
+     Media kit requests go to send.php on this server instead. */
+  var ENQUIRY_EMAIL = 'rideviewtakees@gmail.com';
+  function sendEnquiry(subject, fields, form) {
+    // FormSubmit can take most of a minute to answer
+    return post('https://formsubmit.co/ajax/' + ENQUIRY_EMAIL, { _subject: subject, _template: 'table' }, fields, form, 90000);
+  }
   function send(fields, form) {
-    var body = {};
+    return post('send.php', {}, fields, form, 20000);
+  }
+  function post(url, body, fields, form, wait) {
     Object.keys(fields).forEach(function (k) { var v = String(fields[k] || '').trim(); if (v) body[k] = v; });
     var trap = form && form.elements._honey;
     if (trap && trap.value) body._honey = trap.value;
     var ctl = new AbortController();
-    var timer = setTimeout(function () { ctl.abort(); }, 20000);
-    return fetch('send.php', {
+    var timer = setTimeout(function () { ctl.abort(); }, wait);
+    return fetch(url, {
       method: 'POST',
+      keepalive: true,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(body),
       signal: ctl.signal
@@ -299,5 +308,5 @@
     });
   }
 
-  window.RV = { define: define, mount: mount, DCLogic: DCLogic, send: send };
+  window.RV = { define: define, mount: mount, DCLogic: DCLogic, send: send, sendEnquiry: sendEnquiry };
 })();
