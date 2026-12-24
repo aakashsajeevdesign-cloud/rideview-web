@@ -274,13 +274,16 @@
   }
 
   /* ---------- form delivery ----------
-     Enquiry forms (Contact and Home) are emailed to ENQUIRY_EMAIL through FormSubmit (formsubmit.co).
-     Each website address must be activated once, with the link FormSubmit emails to that inbox.
+     Enquiry forms (Contact and Home) are emailed through Web3Forms (web3forms.com). The key is
+     public by design; the inbox it delivers to is set in the Web3Forms dashboard.
      Media kit requests go to send.php on this server instead. */
-  var ENQUIRY_EMAIL = 'rideviewtakees@gmail.com';
+  var ENQUIRY_KEY = '3a40044c-aaf1-40d3-b151-b1b023c8a891';
   function sendEnquiry(subject, fields, form) {
-    // FormSubmit can take most of a minute to answer
-    return post('https://formsubmit.co/ajax/' + ENQUIRY_EMAIL, { _subject: subject, _template: 'table' }, fields, form, 90000);
+    var body = { access_key: ENQUIRY_KEY, subject: subject, from_name: 'RideView website' };
+    if (fields.email) body.replyto = String(fields.email).trim();
+    var trap = form && form.elements._honey;
+    if (trap && trap.value) body.botcheck = true; // Web3Forms drops these as spam
+    return post('https://api.web3forms.com/submit', body, fields, null, 20000);
   }
   function send(fields, form) {
     return post('send.php', {}, fields, form, 20000);
