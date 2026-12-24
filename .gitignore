@@ -3,3 +3,7 @@ rideview-upload.zip
 
 # Local tool settings
 .claude/
+
+# Installed packages and Vercel link
+node_modules/
+.vercel/

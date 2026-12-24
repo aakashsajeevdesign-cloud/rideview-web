@@ -1,0 +1,6 @@
+{
+  "name": "rideview-website",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "dependencies": { "nodemailer": "11.1.0" }
+}
