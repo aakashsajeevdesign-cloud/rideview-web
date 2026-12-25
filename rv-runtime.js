@@ -274,29 +274,17 @@
   }
 
   /* ---------- form delivery ----------
-     Enquiry forms (Contact and Home) are emailed through Web3Forms (web3forms.com). The key is
-     public by design; the inbox it delivers to is set in the Web3Forms dashboard.
-     Media kit requests go to send.php on this server instead. */
-  var ENQUIRY_KEY = '3a40044c-aaf1-40d3-b151-b1b023c8a891';
-  function sendEnquiry(subject, fields, form) {
-    var body = { access_key: ENQUIRY_KEY, subject: subject, from_name: 'RideView website' };
-    if (fields.email) body.replyto = String(fields.email).trim();
-    var trap = form && form.elements._honey;
-    if (trap && trap.value) body.botcheck = true; // Web3Forms drops these as spam
-    return post('https://api.web3forms.com/submit', body, fields, null, 20000);
-  }
+     All website forms go to send.php on this server, which emails them to RideView.
+     The receiving address and the list of accepted fields are set in that file. */
   function send(fields, form) {
-    return post('send.php', {}, fields, form, 20000);
-  }
-  function post(url, body, fields, form, wait) {
+    var body = {};
     Object.keys(fields).forEach(function (k) { var v = String(fields[k] || '').trim(); if (v) body[k] = v; });
     var trap = form && form.elements._honey;
     if (trap && trap.value) body._honey = trap.value;
     var ctl = new AbortController();
-    var timer = setTimeout(function () { ctl.abort(); }, wait);
-    return fetch(url, {
+    var timer = setTimeout(function () { ctl.abort(); }, 20000);
+    return fetch('send.php', {
       method: 'POST',
-      keepalive: true,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(body),
       signal: ctl.signal
@@ -311,5 +299,5 @@
     });
   }
 
-  window.RV = { define: define, mount: mount, DCLogic: DCLogic, send: send, sendEnquiry: sendEnquiry };
+  window.RV = { define: define, mount: mount, DCLogic: DCLogic, send: send };
 })();
